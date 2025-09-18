@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuento Interactivo de las Emociones</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(to right, #ff6b6b, #ffd700);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            border: 3px solid white;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 2.8rem;
+            text-shadow: 3px 3px 0 #ff6b6b;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: white;
+            font-size: 1.3rem;
+            text-shadow: 1px 1px 0 #ff6b6b;
+        }
+        
+        .scene {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            text-align: center;
+            display: none;
+            border: 2px solid #ffd700;
+        }
+        
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scene-image {
+            max-width: 90%;
+            height: auto;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 5px solid #ffd700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        
+        .scene-image:hover {
+            transform: scale(1.02);
+        }
+        
+        .text-content {
+            margin: 20px 0;
+            font-size: 1.25rem;
+            text-align: left;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 8px solid #ff6b6b;
+            line-height: 1.8;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option-btn {
+            background: linear-gradient(to bottom, #4caf50, #388e3c);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            min-width: 200px;
+        }
+        
+        .option-btn:hover {
+            background: linear-gradient(to bottom, #43a047, #2e7d32);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+        
+        .reflection {
+            background: linear-gradient(to right, #e0f7fa, #b2ebf2);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border-left: 8px solid #00acc1;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .reflection h3 {
+            color: #007c91;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+        
+        .reflection p {
+            font-size: 1.2rem;
+            line-height: 1.7;
+        }
+        
+        .home-btn {
+            background: linear-gradient(to bottom, #ff6b6b, #ee5253);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .home-btn:hover {
+            background: linear-gradient(to bottom, #ff5252, #e53935);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        .emotion-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 30px;
+            margin: 0 5px 10px 5px;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        .joy { background-color: #fff9c4; color: #f57f17; }
+        .calm { background-color: #bbdefb; color: #1565c0; }
+        .fear { background-color: #e1bee7; color: #6a1b9a; }
+        .anger { background-color: #ffcdd2; color: #c62828; }
+        .sadness { background-color: #c5cae9; color: #283593; }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                flex-direction: column;
+            }
+            
+            .option-btn {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .text-content, .reflection p {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>El Laboratorio de las Emociones</h1>
+        <p class="subtitle">Un cuento interactivo para aprender sobre tus emociones</p>
+    </header>
+    
+    <main>
+        <!-- Escena de inicio -->
+        <div id="scene0" class="scene active">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\INICIO.jpg" alt="Portada del cuento" class="scene-image">
+            <div class="text-content">
+                <p>¡Bienvenido al Laboratorio de las Emociones! En este cuento interactivo, explorarás diferentes emociones y aprenderás cómo manejarlas. Acompaña a nuestros personajes en esta aventura mientras descubren cómo organizar sus emociones para sentirse mejor. ¿Estás listo para comenzar?</p>
+            </div>
+            <button class="option-btn" onclick="showScene(1)">¡Comenzar la aventura!</button>
+        </div>
+        
+        <!-- Escena 1: Introducción -->
+        <div id="scene1" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\INTRODUCCIÓN.jpg" alt="Introducción" class="scene-image">
+            <div class="text-content">
+                <p>Había una vez un laboratorio mágico donde todas las emociones vivían juntas en armonía. <span class="emotion-badge joy">Alegría</span>, <span class="emotion-badge sadness">Tristeza</span>, <span class="emotion-badge calm">Calma</span>, <span class="emotion-badge fear">Miedo</span> y <span class="emotion-badge anger">Rabia</span> vivían en frascos especiales, cada una en su lugar. Pero un día ocurrió un accidente... ¡y todas las emociones se mezclaron!</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta de reflexión</h3>
+                <p>¿Alguna vez has sentido que tus emociones se mezclan y no sabes cómo manejarlas? ¿Cómo te has sentido en esos momentos?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(2)">Sí, me ha pasado</button>
+                <button class="option-btn" onclick="showScene(3)">No estoy seguro</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena 2: Emociones mezcladas -->
+        <div id="scene2" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\ENREDO DE LAS EMOCIONES ASI NO FUNCIONAN.jpg" alt="Emociones mezcladas" class="scene-image">
+            <div class="text-content">
+                <p>¡Vaya lío! Cuando las emociones se mezclan, no funcionan correctamente. Es difícil saber qué sentir cuando todo está revuelto. La Alegría intenta bailar con la Tristeza, el Miedo se esconde de la Rabia, y la Calma no puede encontrar su espacio. ¡Necesitamos ayuda para organizar este embrollo emocional!</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(4)">Separar las emociones</button>
+                <button class="option-btn" onclick="showScene(5)">Ver qué pasa si se quedan mezcladas</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena 3: No estoy seguro -->
+        <div id="scene3" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\DIALOGO 1.jpg" alt="Diálogo sobre emociones" class="scene-image">
+            <div class="text-content">
+                <p>Está bien no estar seguro. A veces es difícil entender nuestras emociones, ¡incluso para los adultos! Las emociones pueden ser complicadas, pero todas son importantes y tienen algo que enseñarnos. ¡Por eso estamos aquí para aprender juntos!</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta de reflexión</h3>
+                <p>Cuando no estás seguro de lo que sientes, ¿qué haces? ¿A quién le preguntas o cómo intentas entenderlo?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(6)">Aprender sobre la Alegría</button>
+                <button class="option-btn" onclick="showScene(7)">Aprender sobre la Calma</button>
+                <button class="option-btn" onclick="showScene(8)">Aprender sobre el Miedo</button>
+                <button class="option-btn" onclick="showScene(9)">Aprender sobre la Rabia</button>
+                <button class="option-btn" onclick="showScene(10)">Aprender sobre la Tristeza</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena 4: Separar emociones -->
+        <div id="scene4" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\TIENES QUE SEPARARLAS EN FRASCOS.jpg" alt="Separar emociones en frascos" class="scene-image">
+            <div class="text-content">
+                <p>¡Excelente idea! Cada emoción necesita su propio espacio para ser entendida y manejada adecuadamente. Al separarlas, podemos prestar atención a cada una, entender su mensaje y decidir cómo responder. ¡Es como organizar tus colores para pintar un cuadro maravilloso!</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta de reflexión</h3>
+                <p>¿Qué crees que pasa cuando le damos a cada emoción su propio espacio? ¿Por qué es importante escuchar a cada una?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(11)">Podemos entenderlas mejor</button>
+                <button class="option-btn" onclick="showScene(12)">Las emociones se sienten escuchadas</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena 5: Emociones mezcladas permanecen -->
+        <div id="scene5" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\ENREDO DE LAS EMOCIONES ASI NO FUNCIONAN.jpg" alt="Emociones mezcladas no funcionan" class="scene-image">
+            <div class="text-content">
+                <p>Cuando las emociones permanecen mezcladas, puede ser confuso y abrumador. A veces sentimos varias cosas a la vez y no sabemos cómo reaccionar. Es como tener muchos sonidos diferentes al mismo tiempo: no podemos escuchar claramente ninguno.</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta de reflexión</h3>
+                <p>¿Qué podríamos hacer cuando sentimos varias emociones al mismo tiempo? ¿Cómo podemos calmarnos para entender lo que pasa?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(13)">Respirar profundamente</button>
+                <button class="option-btn" onclick="showScene(14)">Hablar con alguien</button>
+                <button class="option-btn" onclick="showScene(15)">Dibujar lo que siento</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escenas de emociones individuales (6-10) -->
+        <div id="scene6" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\ALEGRIA1.jpg" alt="Alegría" class="scene-image">
+            <div class="text-content">
+                <p>Esta es la <span class="emotion-badge joy">ALEGRÍA</span>. Nos hace reír, saltar y querer jugar. Es como un sol brillante dentro de nosotros. La alegría nos da energía para disfrutar de las cosas buenas de la vida y compartir momentos felices con los demás.</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta sobre la Alegría</h3>
+                <p>¿Qué cosas te hacen sentir alegría? ¿Cómo expresas tu alegría? ¿Cómo puedes compartir tu alegría con otros?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(16)">Ver más sobre la Alegría</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene7" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\CALMA 1.jpg" alt="Calma" class="scene-image">
+            <div class="text-content">
+                <p>Esta es la <span class="emotion-badge calm">CALMA</span>. Nos ayuda a respirar profundo, pensar con claridad y tomar buenas decisiones. La calma es como un lago tranquilo en nuestro interior, donde podemos encontrar paz incluso cuando hay tormenta afuera.</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta sobre la Calma</h3>
+                <p>¿Qué haces cuando necesitas encontrar calma? ¿Hay algún lugar donde te sientes especialmente tranquilo? ¿Cómo ayudas a otros a sentirse calmados?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(17)">Ver más sobre la Calma</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene8" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\MIEDO 1.jpg" alt="Miedo" class="scene-image">
+            <div class="text-content">
+                <p>Este es el <span class="emotion-badge fear">MIEDO</span>. Nos alerta sobre posibles peligros y nos ayuda a protegernos. El miedo es como una alarma que se enciende cuando necesitamos tener cuidado. Aunque a veces nos asusta, en realidad quiere mantenernos a salvo.</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta sobre el Miedo</h3>
+                <p>¿Qué cosas te dan miedo? ¿Cómo te ayuda el miedo a estar seguro? ¿Qué puedes hacer cuando sientes mucho miedo?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(18)">Ver más sobre el Miedo</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene9" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\RABIA 1.jpg" alt="Rabia" class="scene-image">
+            <div class="text-content">
+                <p>Esta es la <span class="emotion-badge anger">RABIA</span>. Nos indica cuando algo nos parece injusto o cuando necesitamos establecer límites. La rabia es como un fuego que nos da energía para defender lo que es importante para nosotros, pero debemos aprender a canalizarla adecuadamente.</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta sobre la Rabia</h3>
+                <p>¿Qué cosas te hacen sentir rabia? ¿Cómo puedes expresar tu rabia sin hacer daño a otros? ¿Qué te ayuda a calmarte cuando sientes mucha rabia?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(19)">Ver más sobre la Rabia</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene10" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\TRISTEZA 1.jpg" alt="Tristeza" class="scene-image">
+            <div class="text-content">
+                <p>Esta es la <span class="emotion-badge sadness">TRISTEZA</span>. Nos ayuda a procesar las pérdidas y a valorar lo que es importante para nosotros. La tristeza es como la lluvia que limpia el aire y permite que crezcan nuevas plantas. Aunque duele, nos ayuda a sanar y a apreciar los momentos felices.</p>
+            </div>
+            <div class="reflection">
+                <h3>Pregunta sobre la Tristeza</h3>
+                <p>¿Qué haces cuando te sientes triste? ¿Quién te acompaña cuando estás triste? ¿Cómo te ayuda la tristeza a entender lo que es importante para ti?</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(20)">Ver más sobre la Tristeza</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena 11: Podemos entenderlas mejor -->
+        <div id="scene11" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\CADA EMOCIÓN TIENE SU FRASCO.jpg" alt="Cada emoción en su frasco" class="scene-image">
+            <div class="text-content">
+                <p>¡Así es! Cuando cada emoción tiene su espacio, podemos entenderla mejor y saber qué nos quiere decir. Cada frasco representa un espacio seguro donde podemos explorar nuestras emociones sin que se mezclen o confundan. Así aprendemos que todas las emociones son válidas y importantes.</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(21)">Continuar la historia</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena 12: Emociones se sienten escuchadas -->
+        <div id="scene12" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\CADA EMOCION ORDENADA DUNCIONA MEJOR.jpg" alt="Emociones ordenadas funcionan mejor" class="scene-image">
+            <div class="text-content">
+                <p>Exacto. Todas las emociones son importantes y merecen ser escuchadas. No hay emociones "malas", solo emociones que nos avisan de diferentes cosas. Cuando les prestamos atención, podemos entender su mensaje y decidir cómo actuar. ¡Las emociones ordenadas funcionan mucho mejor!</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(21)">Continuar la historia</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escenas 13-15: Estrategias para manejar emociones -->
+        <div id="scene13" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\CALMA 2.jpg" alt="Respiración para calmarse" class="scene-image">
+            <div class="text-content">
+                <p>Respirar profundamente es una excelente estrategia. Inhalar lentamente por la nariz y exhalar por la boca nos ayuda a calmarnos y pensar con más claridad. Podemos imaginar que inhalamos calma y exhalamos confusión. ¡Intenta hacerlo ahora mismo! Respira hondo... y exhala slowly.</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(22)">Practicar la respiración</button>
+                <button class="option-btn" onclick="showScene(5)">Explorar otras estrategias</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene14" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\DIALOGO 1.jpg" alt="Hablar con alguien" class="scene-image">
+            <div class="text-content">
+                <p>Hablar con alguien de confianza sobre lo que sentimos puede ayudarnos a entender mejor nuestras emociones y encontrar soluciones. Puede ser un familiar, un amigo, un teacher o cualquier persona con quien nos sintamos seguros. ¡Compartir nuestras emociones puede hacerlas más livianas!</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(23)">¿Con quién hablar?</button>
+                <button class="option-btn" onclick="showScene(5)">Explorar otras estrategias</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene15" class="scene">
+            <div class="text-content">
+                <p>Expresar lo que sentimos a través del dibujo o el arte es una manera creativa de entender y procesar nuestras emociones. No importa si eres bueno dibujando; lo importante es dejar salir lo que sientes por medio de colores, formas y trazos. ¡Puedes dibujar sin preocuparte por cómo queda!</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(24)">Intentar dibujar emociones</button>
+                <button class="option-btn" onclick="showScene(5)">Explorar otras estrategias</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escenas 16-20: Más sobre cada emoción -->
+        <div id="scene16" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\ALEGRIA 2.jpg" alt="Más sobre Alegría" class="scene-image">
+            <div class="text-content">
+                <p>La <span class="emotion-badge joy">alegría</span> nos llena de energía positiva. Podemos compartir nuestra alegría con otros a través de sonrisas, abrazos y palabras amables. La alegría es contagiosa: cuando somos felices, podemos hacer felices a los demás también. ¡Busca momentos de alegría cada día!</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(25)">Aprender a compartir alegría</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene17" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\CALMA 2.jpg" alt="Más sobre Calma" class="scene-image">
+            <div class="text-content">
+                <p>La <span class="emotion-badge calm">calma</span> se puede cultivar mediante la respiración consciente, escuchar música tranquila o pasar tiempo en la naturaleza. Podemos encontrar calma incluso en momentos difíciles si practicamos regularmente. La calma nos ayuda a ver las cosas con más claridad y a tomar mejores decisiones.</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(26)">Ejercicio de calma</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene18" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\MIEDO 2.jpg" alt="Más sobre Miedo" class="scene-image">
+            <div class="text-content">
+                <p>El <span class="emotion-badge fear">miedo</span> nos protege, pero a veces sentimos miedo de cosas que en realidad no son peligrosas. Podemos aprender a distinguir cuándo el miedo nos protege y cuándo nos limita. Hablar sobre nuestros miedos puede hacerlos más pequeños y manejables.</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(27)">Cómo manejar el miedo</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene19" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\RABIA 2.jpg" alt="Más sobre Rabia" class="scene-image">
+            <div class="text-content">
+                <p>La <span class="emotion-badge anger">rabia</span> puede ser una emoción intensa. Podemos canalizarla de manera positiva haciendo ejercicio, hablando sobre lo que nos molesta o buscando soluciones creativas. La rabia nos da energía para cambiar cosas que no nos gustan, pero debemos usarla de forma constructiva.</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(28)">Transformar la rabia</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <div id="scene20" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\TRISTEZA 2.jpg" alt="Más sobre Tristeza" class="scene-image">
+            <div class="text-content">
+                <p>La <span class="emotion-badge sadness">tristeza</span> nos permite procesar las pérdidas y los cambios. Es normal sentirse triste a veces, y permitirnos sentir esta emoción es parte importante del proceso de sanación. La tristeza nos recuerda lo que valoramos y nos ayuda a crecer.</p>
+            </div>
+            <div class="options">
+                <button class="option-btn" onclick="showScene(29)">Acompañar la tristeza</button>
+                <button class="option-btn" onclick="showScene(3)">Explorar otra emoción</button>
+            </div>
+            <button class="home-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Escena final -->
+        <div id="scene30" class="scene">
+            <img src="C:\Users\elpro\OneDrive - Instituto Colombiano de Bienestar Familiar\Documentos\YO INSTRU SENA PLANTA\CC ASESOR\A. EN PROC\UNIMAGDALENA\ELEINY\MATERIALES\cuento ramificado\ilovepdf_pages-to-jpg\FIN DEL CUENTO.jpg" alt="Fin del cuento" class="scene-image">
+            <div class="text-content">
+                <p>¡Felicidades! Has completado el viaje por el Laboratorio de las Emociones. Recuerda que todas las emociones son importantes y tienen un propósito. Lo fundamental es aprender a reconocerlas, entender su mensaje y expresarlas de manera saludable. ¡Eres un experto en emociones!</p>
+            </div>
+            <div class="reflection">
+                <h3>Para reflexionar</h3>
+                <p>¿Qué has aprendido sobre tus emociones? ¿Cómo piensas usar este conocimiento en tu vida diaria? ¿A quién le puedes enseñar lo que has aprendido hoy?</p>
+            </div>
+            <button class="option-btn" onclick="showScene(0)">Volver al inicio</button>
+        </div>
+        
+        <!-- Nota: He incluido las escenas principales. Puedes expandir el cuento añadiendo más escenas siguiendo el mismo patrón -->
+        
+    </main>
+
+    <footer>
+        <p>Cuento Interactivo de las Emociones - Diseñado para niños © 2023</p>
+    </footer>
+
+    <script>
+        function showScene(sceneNumber) {
+            // Ocultar todas las escenas
+            document.querySelectorAll('.scene').forEach(scene => {
+                scene.classList.remove('active');
+            });
+            
+            // Mostrar la escena seleccionada
+            document.getElementById('scene' + sceneNumber).classList.add('active');
+            
+            // Desplazarse hacia arriba de la página
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
